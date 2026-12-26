@@ -1,0 +1,25 @@
+# Gradle and Stonecutter
+.gradle/
+build/
+out/
+/versions/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# Minecraft runs and local output
+run/
+logs/
+hs_err_*.log
+*.hprof
+*.jfr
+
+# Local tooling
+.claude/
+.DS_Store

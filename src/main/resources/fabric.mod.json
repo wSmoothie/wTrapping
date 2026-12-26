@@ -1,0 +1,42 @@
+{
+	"schemaVersion": 1,
+	"id": "wtrapping",
+	"version": "${version}",
+	"name": "wTrapping",
+	"description": "Toggle Sneak, sign, name and HUD extras for wWaypoints.",
+	"authors": [
+		"wSmoothie"
+	],
+	"license": "AGPL-3.0-only",
+	"icon": "assets/wtrapping/icon.png",
+	"contact": {
+		"homepage": "https://modrinth.com/mod/wtrapping",
+		"sources": "https://github.com/wSmoothie/wTrapping",
+		"issues": "https://discord.gg/xpWYbftpgk"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.wtrapping.fabric.WTrappingFabric"
+		],
+		"modmenu": [
+			"com.wtrapping.fabric.ModMenuEntry"
+		]
+	},
+	"mixins": [
+		{
+			"config": "wtrapping.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=${fabric_loader_version}",
+		"minecraft": "${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": "*",
+		"wwaypoints": "*"
+	},
+	"suggests": {
+		"modmenu": ">=${modmenu_version}"
+	}
+}
