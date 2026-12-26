@@ -24,7 +24,7 @@ final class ExtrasImport {
 			|| Arrays.stream(client.options.keyMappings).noneMatch(key -> key == TrappingKeys.toggleSneak())) return;
 		finished = true;
 		ExtrasHandoff.Data extras = ExtrasHandoff.read();
-		if (extras == null || extras.imported) return;
+		if (extras == null || extras.imported && !extras.sneakKeyReplaced) return;
 		try {
 			Map<String, String> keys = keys(extras, TrappingKeys.toggleSneak(), TrappingKeys.signPopup(),
 				client.options.keyShift);
@@ -32,11 +32,19 @@ final class ExtrasImport {
 				BackupKeybindings.applyBindings(client, keys, ModPaths.gameDir().resolve(
 					"wwaypoints-backups/options-before-wtrapping-import-" + UUID.randomUUID() + ".txt"));
 			}
-			TrappingConfig.get().apply(extras);
-			TrappingConfig.save();
+			boolean returning = extras.imported;
+			if (!returning) {
+				TrappingConfig.get().apply(extras);
+				TrappingConfig.save();
+			}
 			extras.imported = true;
 			extras.moveNoticeShown = true;
+			// wWaypoints can lend the key again if wTrapping is removed or switched off later.
+			extras.sneakKeyRestored = false;
+			extras.sneakKeyReplaced = false;
 			ExtrasHandoff.write(extras);
+			// wTrapping was removed or switched off for a while. Only its keys had to come back.
+			if (returning) return;
 			UiToast.post("wtrapping:import", "wTrapping", "Your Extras settings and keybinds were moved here from wWaypoints.",
 				UiToast.Level.GOOD, UiToast.Icon.INFO, System.currentTimeMillis());
 		} catch (IOException | RuntimeException failure) {
@@ -50,11 +58,14 @@ final class ExtrasImport {
 	 */
 	static Map<String, String> keys(ExtrasHandoff.Data extras, KeyMapping toggleSneak, KeyMapping signPopup, KeyMapping sneak) {
 		Map<String, String> keys = new LinkedHashMap<>();
+		String toggleKey = toggleSneak.saveString();
 		if (toggleSneak.isUnbound() && !ExtrasHandoff.unbound(extras.toggleSneakKey)) {
-			keys.put(toggleSneak.getName(), extras.toggleSneakKey);
-			if (extras.sneakKeyReplaced && extras.toggleSneakKey.equals(sneak.saveString())) {
-				keys.put(sneak.getName(), "key.keyboard.unknown");
-			}
+			toggleKey = extras.toggleSneakKey;
+			keys.put(toggleSneak.getName(), toggleKey);
+		}
+		// Older Forge keeps wTrapping's binding while it is off, so Toggle Sneak can already be back on the lent key.
+		if (extras.sneakKeyReplaced && toggleKey.equals(extras.toggleSneakKey) && toggleKey.equals(sneak.saveString())) {
+			keys.put(sneak.getName(), "key.keyboard.unknown");
 		}
 		if (signPopup.isUnbound() && !ExtrasHandoff.unbound(extras.signPopupKey)) {
 			keys.put(signPopup.getName(), extras.signPopupKey);

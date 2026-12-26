@@ -103,6 +103,11 @@ final class TrappingRestrictionsTest {
 		extras.toggleSneakKey = bound.saveString();
 		assertEquals(Map.of("key.wtrapping.test.empty", bound.saveString(), bound.getName(), "key.keyboard.unknown"),
 			ExtrasImport.keys(extras, empty, bound, bound));
+		KeyMapping kept = key("test.kept", "key.keyboard.b");
+		extras.signPopupKey = "key.keyboard.unknown";
+		assertEquals(Map.of(bound.getName(), "key.keyboard.unknown"), ExtrasImport.keys(extras, kept, bound, bound),
+			"One key must not do both when Toggle Sneak kept its binding");
+		extras.signPopupKey = "key.mouse.4";
 		extras.toggleSneakKey = lent;
 		assertEquals(Map.of("key.wtrapping.test.empty", "key.mouse.4"), ExtrasImport.keys(extras, bound, empty, bound));
 		extras.toggleSneakKey = "key.keyboard.unknown:NONE";
